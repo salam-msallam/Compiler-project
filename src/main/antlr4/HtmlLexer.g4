@@ -1,5 +1,9 @@
 lexer grammar HtmlLexer;
 
+@header {
+package com.compiler.antlr.html;
+}
+
 // =====================================
 // 1. HTML Comments
 // =====================================

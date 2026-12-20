@@ -1,5 +1,9 @@
 lexer grammar ThymeleafLexer;
 
+@header {
+package com.compiler.antlr.thymeleaf;
+}
+
 // ============ Expression openers (each closes with RBRACE) ============
 DOLLAR_LBRACE : '${' ;   // variable expression   ${product.name}
 STAR_LBRACE   : '*{' ;   // selection expression  *{name}

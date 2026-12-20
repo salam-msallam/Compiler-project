@@ -1,5 +1,9 @@
 parser grammar CssParser;
 
+@header {
+package com.compiler.antlr.css;
+}
+
 options {
     tokenVocab = CssLexer;
 }

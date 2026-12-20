@@ -1,5 +1,9 @@
 lexer grammar CssLexer;
 
+@header {
+package com.compiler.antlr.css;
+}
+
 // Multi-character attribute operators must appear before their one-character
 // parts so ANTLR emits a single token for operators such as "^=".
 INCLUDES        : '~=';

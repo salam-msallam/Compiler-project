@@ -1,3 +1,9 @@
+import com.compiler.antlr.html.HtmlLexer;
+import com.compiler.antlr.html.HtmlParser;
+import com.compiler.antlr.html.HtmlParserBaseListener;
+import com.compiler.antlr.thymeleaf.ThymeleafLexer;
+import com.compiler.antlr.thymeleaf.ThymeleafParser;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

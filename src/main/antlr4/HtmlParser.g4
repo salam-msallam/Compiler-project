@@ -1,5 +1,9 @@
 parser grammar HtmlParser;
 
+@header {
+package com.compiler.antlr.html;
+}
+
 options {
     tokenVocab = HtmlLexer;
 }

@@ -1,5 +1,9 @@
 parser grammar JavaSpringParser;
 
+@header {
+package com.compiler.antlr.java;
+}
+
 // Integrate With Lexer
 options {
     tokenVocab = JavaSpringLexer;             // <--- FIXED: Restored options block

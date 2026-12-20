@@ -1,3 +1,6 @@
+import com.compiler.antlr.thymeleaf.ThymeleafLexer;
+import com.compiler.antlr.thymeleaf.ThymeleafParser;
+
 import org.antlr.v4.runtime.tree.ParseTree;
 import java.nio.charset.StandardCharsets;
 import org.antlr.v4.runtime.*;

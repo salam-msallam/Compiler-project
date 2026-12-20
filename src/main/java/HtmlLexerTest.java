@@ -1,3 +1,5 @@
+import com.compiler.antlr.html.HtmlLexer;
+
 import org.antlr.v4.runtime.*;
 
 public class HtmlLexerTest {
