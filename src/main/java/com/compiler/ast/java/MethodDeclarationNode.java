@@ -1,5 +1,9 @@
 package com.compiler.ast.java;
 
+import com.compiler.ast.ASTNode;
+
+import java.util.Locale;
+
 /** AST node for a method declaration. */
 public final class MethodDeclarationNode extends JavaDeclarationNode {
 
@@ -15,15 +19,30 @@ public final class MethodDeclarationNode extends JavaDeclarationNode {
     }
 
     public String getMethodName() {
-        throw new UnsupportedOperationException("TODO: implement getMethodName");
+        return methodName;
     }
 
     public String getReturnTypeName() {
-        throw new UnsupportedOperationException("TODO: implement getReturnTypeName");
+        return returnTypeName;
     }
 
     @Override
     public void print(int indent) {
-        throw new UnsupportedOperationException("TODO: implement print for MethodDeclarationNode");
+        if (indent < 0) {
+            throw new IllegalArgumentException("indent must be zero or greater");
+        }
+
+        System.out.printf(
+                Locale.ROOT,
+                "%s%s(methodName=%s, returnTypeName=%s, line=%d)%n",
+                "  ".repeat(indent),
+                getNodeName(),
+                methodName,
+                returnTypeName,
+                getLineNumber());
+
+        for (ASTNode child : getChildren()) {
+            child.print(indent + 1);
+        }
     }
 }

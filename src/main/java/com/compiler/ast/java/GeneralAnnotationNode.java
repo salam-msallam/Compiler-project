@@ -1,5 +1,9 @@
 package com.compiler.ast.java;
 
+import com.compiler.ast.ASTNode;
+
+import java.util.Locale;
+
 /** AST node for non-Spring annotations such as {@code @Entity}. */
 public final class GeneralAnnotationNode extends JavaDeclarationNode {
 
@@ -15,15 +19,30 @@ public final class GeneralAnnotationNode extends JavaDeclarationNode {
     }
 
     public String getAnnotationName() {
-        throw new UnsupportedOperationException("TODO: implement getAnnotationName");
+        return annotationName;
     }
 
     public String getArgumentText() {
-        throw new UnsupportedOperationException("TODO: implement getArgumentText");
+        return argumentText;
     }
 
     @Override
     public void print(int indent) {
-        throw new UnsupportedOperationException("TODO: implement print for GeneralAnnotationNode");
+        if (indent < 0) {
+            throw new IllegalArgumentException("indent must be zero or greater");
+        }
+
+        System.out.printf(
+                Locale.ROOT,
+                "%s%s(annotationName=%s, argumentText=%s, line=%d)%n",
+                "  ".repeat(indent),
+                getNodeName(),
+                annotationName,
+                argumentText,
+                getLineNumber());
+
+        for (ASTNode child : getChildren()) {
+            child.print(indent + 1);
+        }
     }
 }

@@ -1,5 +1,9 @@
 package com.compiler.ast.java;
 
+import com.compiler.ast.ASTNode;
+
+import java.util.Locale;
+
 /** AST node for a {@code package ...;} declaration. */
 public final class PackageDeclarationNode extends JavaDeclarationNode {
 
@@ -13,11 +17,25 @@ public final class PackageDeclarationNode extends JavaDeclarationNode {
     }
 
     public String getPackageName() {
-        throw new UnsupportedOperationException("TODO: implement getPackageName");
+        return packageName;
     }
 
     @Override
     public void print(int indent) {
-        throw new UnsupportedOperationException("TODO: implement print for PackageDeclarationNode");
+        if (indent < 0) {
+            throw new IllegalArgumentException("indent must be zero or greater");
+        }
+
+        System.out.printf(
+                Locale.ROOT,
+                "%s%s(packageName=%s, line=%d)%n",
+                "  ".repeat(indent),
+                getNodeName(),
+                packageName,
+                getLineNumber());
+
+        for (ASTNode child : getChildren()) {
+            child.print(indent + 1);
+        }
     }
 }

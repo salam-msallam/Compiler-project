@@ -1,5 +1,9 @@
 package com.compiler.ast.java;
 
+import com.compiler.ast.ASTNode;
+
+import java.util.Locale;
+
 /** AST node for a {@code throw ...;} statement. */
 public final class ThrowStatementNode extends JavaStatementNode {
 
@@ -13,11 +17,25 @@ public final class ThrowStatementNode extends JavaStatementNode {
     }
 
     public String getExpressionText() {
-        throw new UnsupportedOperationException("TODO: implement getExpressionText");
+        return expressionText;
     }
 
     @Override
     public void print(int indent) {
-        throw new UnsupportedOperationException("TODO: implement print for ThrowStatementNode");
+        if (indent < 0) {
+            throw new IllegalArgumentException("indent must be zero or greater");
+        }
+
+        System.out.printf(
+                Locale.ROOT,
+                "%s%s(expressionText=%s, line=%d)%n",
+                "  ".repeat(indent),
+                getNodeName(),
+                expressionText,
+                getLineNumber());
+
+        for (ASTNode child : getChildren()) {
+            child.print(indent + 1);
+        }
     }
 }

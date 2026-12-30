@@ -1,5 +1,9 @@
 package com.compiler.ast.java;
 
+import com.compiler.ast.ASTNode;
+
+import java.util.Locale;
+
 /** AST node for a method call expression. */
 public final class MethodCallExpressionNode extends JavaExpressionNode {
 
@@ -15,15 +19,30 @@ public final class MethodCallExpressionNode extends JavaExpressionNode {
     }
 
     public String getCalleeText() {
-        throw new UnsupportedOperationException("TODO: implement getCalleeText");
+        return calleeText;
     }
 
     public String getArgumentText() {
-        throw new UnsupportedOperationException("TODO: implement getArgumentText");
+        return argumentText;
     }
 
     @Override
     public void print(int indent) {
-        throw new UnsupportedOperationException("TODO: implement print for MethodCallExpressionNode");
+        if (indent < 0) {
+            throw new IllegalArgumentException("indent must be zero or greater");
+        }
+
+        System.out.printf(
+                Locale.ROOT,
+                "%s%s(calleeText=%s, argumentText=%s, line=%d)%n",
+                "  ".repeat(indent),
+                getNodeName(),
+                calleeText,
+                argumentText,
+                getLineNumber());
+
+        for (ASTNode child : getChildren()) {
+            child.print(indent + 1);
+        }
     }
 }

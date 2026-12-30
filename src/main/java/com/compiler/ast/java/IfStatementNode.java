@@ -1,5 +1,9 @@
 package com.compiler.ast.java;
 
+import com.compiler.ast.ASTNode;
+
+import java.util.Locale;
+
 /** AST node for an {@code if} / {@code else} statement. */
 public final class IfStatementNode extends JavaStatementNode {
 
@@ -11,6 +15,19 @@ public final class IfStatementNode extends JavaStatementNode {
 
     @Override
     public void print(int indent) {
-        throw new UnsupportedOperationException("TODO: implement print for IfStatementNode");
+        if (indent < 0) {
+            throw new IllegalArgumentException("indent must be zero or greater");
+        }
+
+        System.out.printf(
+                Locale.ROOT,
+                "%s%s(line=%d)%n",
+                "  ".repeat(indent),
+                getNodeName(),
+                getLineNumber());
+
+        for (ASTNode child : getChildren()) {
+            child.print(indent + 1);
+        }
     }
 }

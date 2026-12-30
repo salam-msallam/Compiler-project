@@ -1,5 +1,9 @@
 package com.compiler.ast.java;
 
+import com.compiler.ast.ASTNode;
+
+import java.util.Locale;
+
 /** AST node for an {@code import ...;} declaration. */
 public final class ImportDeclarationNode extends JavaDeclarationNode {
 
@@ -21,19 +25,35 @@ public final class ImportDeclarationNode extends JavaDeclarationNode {
     }
 
     public String getImportedName() {
-        throw new UnsupportedOperationException("TODO: implement getImportedName");
+        return importedName;
     }
 
     public boolean isStatic() {
-        throw new UnsupportedOperationException("TODO: implement isStatic");
+        return isStatic;
     }
 
     public boolean isWildcard() {
-        throw new UnsupportedOperationException("TODO: implement isWildcard");
+        return isWildcard;
     }
 
     @Override
     public void print(int indent) {
-        throw new UnsupportedOperationException("TODO: implement print for ImportDeclarationNode");
+        if (indent < 0) {
+            throw new IllegalArgumentException("indent must be zero or greater");
+        }
+
+        System.out.printf(
+                Locale.ROOT,
+                "%s%s(importedName=%s, isStatic=%s, isWildcard=%s, line=%d)%n",
+                "  ".repeat(indent),
+                getNodeName(),
+                importedName,
+                isStatic,
+                isWildcard,
+                getLineNumber());
+
+        for (ASTNode child : getChildren()) {
+            child.print(indent + 1);
+        }
     }
 }

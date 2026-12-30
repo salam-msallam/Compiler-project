@@ -1,5 +1,9 @@
 lexer grammar JavaSpringLexer;
 
+@header {
+package com.compiler.antlr.java;
+}
+
 // ==========================================
 // Some Notes:
 //   1. First Match

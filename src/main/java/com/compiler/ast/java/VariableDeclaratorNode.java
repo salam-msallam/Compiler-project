@@ -1,5 +1,9 @@
 package com.compiler.ast.java;
 
+import com.compiler.ast.ASTNode;
+
+import java.util.Locale;
+
 /** AST node for one variable declarator in a field or local variable declaration. */
 public final class VariableDeclaratorNode extends JavaDeclarationNode {
 
@@ -13,11 +17,25 @@ public final class VariableDeclaratorNode extends JavaDeclarationNode {
     }
 
     public String getVariableName() {
-        throw new UnsupportedOperationException("TODO: implement getVariableName");
+        return variableName;
     }
 
     @Override
     public void print(int indent) {
-        throw new UnsupportedOperationException("TODO: implement print for VariableDeclaratorNode");
+        if (indent < 0) {
+            throw new IllegalArgumentException("indent must be zero or greater");
+        }
+
+        System.out.printf(
+                Locale.ROOT,
+                "%s%s(variableName=%s, line=%d)%n",
+                "  ".repeat(indent),
+                getNodeName(),
+                variableName,
+                getLineNumber());
+
+        for (ASTNode child : getChildren()) {
+            child.print(indent + 1);
+        }
     }
 }

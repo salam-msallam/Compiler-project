@@ -1,5 +1,9 @@
 package com.compiler.ast.java;
 
+import com.compiler.ast.ASTNode;
+
+import java.util.Locale;
+
 /** AST node for the {@code @GetMapping} annotation. */
 public final class GetMappingAnnotationNode extends SpringAnnotationNode {
 
@@ -13,11 +17,25 @@ public final class GetMappingAnnotationNode extends SpringAnnotationNode {
     }
 
     public String getArgumentText() {
-        throw new UnsupportedOperationException("TODO: implement getArgumentText");
+        return argumentText;
     }
 
     @Override
     public void print(int indent) {
-        throw new UnsupportedOperationException("TODO: implement print for GetMappingAnnotationNode");
+        if (indent < 0) {
+            throw new IllegalArgumentException("indent must be zero or greater");
+        }
+
+        System.out.printf(
+                Locale.ROOT,
+                "%s%s(argumentText=%s, line=%d)%n",
+                "  ".repeat(indent),
+                getNodeName(),
+                argumentText,
+                getLineNumber());
+
+        for (ASTNode child : getChildren()) {
+            child.print(indent + 1);
+        }
     }
 }

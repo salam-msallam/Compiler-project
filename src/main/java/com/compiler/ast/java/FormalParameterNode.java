@@ -1,5 +1,9 @@
 package com.compiler.ast.java;
 
+import com.compiler.ast.ASTNode;
+
+import java.util.Locale;
+
 /** AST node for one formal parameter in a method or constructor. */
 public final class FormalParameterNode extends JavaDeclarationNode {
 
@@ -15,15 +19,30 @@ public final class FormalParameterNode extends JavaDeclarationNode {
     }
 
     public String getTypeName() {
-        throw new UnsupportedOperationException("TODO: implement getTypeName");
+        return typeName;
     }
 
     public String getParameterName() {
-        throw new UnsupportedOperationException("TODO: implement getParameterName");
+        return parameterName;
     }
 
     @Override
     public void print(int indent) {
-        throw new UnsupportedOperationException("TODO: implement print for FormalParameterNode");
+        if (indent < 0) {
+            throw new IllegalArgumentException("indent must be zero or greater");
+        }
+
+        System.out.printf(
+                Locale.ROOT,
+                "%s%s(typeName=%s, parameterName=%s, line=%d)%n",
+                "  ".repeat(indent),
+                getNodeName(),
+                typeName,
+                parameterName,
+                getLineNumber());
+
+        for (ASTNode child : getChildren()) {
+            child.print(indent + 1);
+        }
     }
 }

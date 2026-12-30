@@ -1,5 +1,9 @@
 package com.compiler.ast.java;
 
+import com.compiler.ast.ASTNode;
+
+import java.util.Locale;
+
 /** AST node for one key/value element inside an annotation, e.g. {@code value = "/products"}. */
 public final class AnnotationElementNode extends JavaDeclarationNode {
 
@@ -15,15 +19,30 @@ public final class AnnotationElementNode extends JavaDeclarationNode {
     }
 
     public String getElementName() {
-        throw new UnsupportedOperationException("TODO: implement getElementName");
+        return elementName;
     }
 
     public String getElementValueText() {
-        throw new UnsupportedOperationException("TODO: implement getElementValueText");
+        return elementValueText;
     }
 
     @Override
     public void print(int indent) {
-        throw new UnsupportedOperationException("TODO: implement print for AnnotationElementNode");
+        if (indent < 0) {
+            throw new IllegalArgumentException("indent must be zero or greater");
+        }
+
+        System.out.printf(
+                Locale.ROOT,
+                "%s%s(elementName=%s, elementValueText=%s, line=%d)%n",
+                "  ".repeat(indent),
+                getNodeName(),
+                elementName,
+                elementValueText,
+                getLineNumber());
+
+        for (ASTNode child : getChildren()) {
+            child.print(indent + 1);
+        }
     }
 }

@@ -1,5 +1,9 @@
 package com.compiler.ast.java;
 
+import com.compiler.ast.ASTNode;
+
+import java.util.Locale;
+
 /** AST node for a field declaration. */
 public final class FieldDeclarationNode extends JavaDeclarationNode {
 
@@ -13,11 +17,25 @@ public final class FieldDeclarationNode extends JavaDeclarationNode {
     }
 
     public String getTypeName() {
-        throw new UnsupportedOperationException("TODO: implement getTypeName");
+        return typeName;
     }
 
     @Override
     public void print(int indent) {
-        throw new UnsupportedOperationException("TODO: implement print for FieldDeclarationNode");
+        if (indent < 0) {
+            throw new IllegalArgumentException("indent must be zero or greater");
+        }
+
+        System.out.printf(
+                Locale.ROOT,
+                "%s%s(typeName=%s, line=%d)%n",
+                "  ".repeat(indent),
+                getNodeName(),
+                typeName,
+                getLineNumber());
+
+        for (ASTNode child : getChildren()) {
+            child.print(indent + 1);
+        }
     }
 }
