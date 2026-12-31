@@ -1,11 +1,11 @@
 package com.compiler;
 
-import com.compiler.antlr.java.JavaSpringLexer;
+import com.compiler.visitor.JavaSpringAstBuilder;
 import com.compiler.antlr.java.JavaSpringParser;
-import com.compiler.ast.ProgramNode;
+import com.compiler.antlr.java.JavaSpringLexer;
 import com.compiler.printer.SymbolTablePrinter;
 import com.compiler.symbols.SymbolTableBuilder;
-import com.compiler.visitor.JavaSpringAstBuilder;
+import com.compiler.ast.ProgramNode;
 import org.antlr.v4.runtime.*;
 import java.nio.file.Path;
 
