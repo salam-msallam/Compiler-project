@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <title>المنتجات</title>
+  <link rel="stylesheet" href="/css/shop.css">
+  <style>
+    #items > .card, [hidden] {
+      padding: var(--gap, 8px);
+      color: rgb(20,40,60);
+    }
+  </style>
+  <style media="print">a{color:black}</style>
+</head>
+<body>
+  <header th:replace="~{layout :: header}"></header>
+  <ul id="items" th:if="${!products.isEmpty()}">
+    <li class="card" th:each="p : ${products}"
+        th:with="label=${p.available ? p.name : 'نفد'}">
+      <a th:href="@{/product(id=${p.id})}" th:text="${label}">منتج</a>
+    </li>
+  </ul>
+</body>
+</html>

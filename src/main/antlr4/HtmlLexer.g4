@@ -4,6 +4,33 @@ lexer grammar HtmlLexer;
 package com.compiler.antlr.html;
 }
 
+@members {
+    private boolean firstName;
+    private boolean closing;
+    private boolean styleOpening;
+
+    private void readName() {
+        if (firstName) {
+            styleOpening = !closing && "style".equalsIgnoreCase(getText());
+            firstName = false;
+        } else {
+            setType(NAME);
+        }
+    }
+
+    // Called just after consuming '<'.
+    private boolean styleEndAhead() {
+        if (_input.LA(1) != '/') return false;
+        String name = "style";
+        for (int i = 0; i < name.length(); i++) {
+            int c = _input.LA(i + 2);
+            if (c != name.charAt(i) && c != Character.toUpperCase(name.charAt(i))) return false;
+        }
+        int c = _input.LA(7);
+        return c == '>' || c == ' ' || c == '\t' || c == '\r' || c == '\n';
+    }
+}
+
 // =====================================
 // 1. HTML Comments
 // =====================================
@@ -25,7 +52,7 @@ DOCTYPE
 // =====================================
 
 TAG_OPEN
-    : '<' -> pushMode(TAG_MODE)
+    : '<' {firstName = true; closing = false; styleOpening = false;} -> pushMode(TAG_MODE)
     ;
 
 // =====================================
@@ -51,28 +78,28 @@ TEXT
 mode TAG_MODE;
 
 TAG_CLOSE_OPEN
-    : '/'
+    : '/' {firstName = true; closing = true; styleOpening = false;}
     ;
 
 // Void tag names take precedence over generic NAME
 VOID_TAG_NAME
-    : [iI][nN][pP][uU][tT]
+    : ( [iI][nN][pP][uU][tT]
     | [bB][rR]
     | [iI][mM][gG]
     | [hH][rR]
     | [mM][eE][tT][aA]
-    | [lL][iI][nK]
+    | [lL][iI][nN][kK]
     | [aA][rR][eE][aA]
     | [bB][aA][sS][eE]
     | [cC][oO][lL]
     | [eE][mM][bB][eE][dD]
     | [sS][oO][uU][rR][cC][eE]
     | [tT][rR][aA][cC][kK]
-    | [wW][bB][rR]
+    | [wW][bB][rR] ) {readName();}
     ;
 
 NAME
-    : [a-zA-Z] [a-zA-Z0-9:_-]*
+    : [a-zA-Z] [a-zA-Z0-9:_-]* {readName();}
     ;
 
 TAG_WS
@@ -88,7 +115,7 @@ SELF_CLOSE
     ;
 
 TAG_CLOSE
-    : '>' -> popMode
+    : '>' {popMode(); if (styleOpening) pushMode(STYLE_MODE);}
     ;
 
 // =====================================
@@ -111,4 +138,15 @@ UNQUOTED_VALUE
 
 ATTR_WS
     : [ \t\r\n]+ -> skip
+    ;
+
+
+mode STYLE_MODE;
+
+STYLE_TEXT
+    : (~[<] | '<' {!styleEndAhead()}?)+ -> type(TEXT)
+    ;
+
+STYLE_END_OPEN
+    : '<' -> type(TAG_OPEN), mode(TAG_MODE)
     ;
