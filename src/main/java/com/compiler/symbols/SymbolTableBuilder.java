@@ -1,23 +1,30 @@
 package com.compiler.symbols;
 
+import com.compiler.ast.css.CssSelectorPartNode;
+import java.util.function.Function;
 import java.util.stream.Collectors;
+import com.compiler.ast.template.*;
 import com.compiler.ast.java.*;
 import com.compiler.ast.*;
-import java.util.regex.*;
 import java.util.*;
 
 /** Fills a {@link SymbolTable} by walking a finished AST. */
 public final class SymbolTableBuilder {
-
     /** Objects Thymeleaf provides by itself, so no controller has to pass them. */
     private static final Set<String> BUILT_IN_VARIABLES = Set.of("param", "session", "application");
 
-    /** Attribute selectors and strings, removed so their content is not read as a class or id. */
-    private static final Pattern IGNORED_SELECTOR_PART =
-            Pattern.compile("\\[[^\\]]*\\]|\"[^\"]*\"|'[^']*'");
-    private static final Pattern CLASS_OR_ID = Pattern.compile("([.#])(-?[_a-zA-Z][_a-zA-Z0-9-]*)");
-
     private final SymbolTable table = new SymbolTable();
+    private final Function<TemplateNode, String> templateName;
+
+    /** Names each template by its file name without ".html". */
+    public SymbolTableBuilder() {
+        this(t -> t.getFileName().replaceFirst("\\.html$", ""));
+    }
+
+    /** Lets the driver give the path under templates/, e.g. "products/list". */
+    public SymbolTableBuilder(Function<TemplateNode, String> templateName) {
+        this.templateName = templateName;
+    }
 
     public SymbolTable build(ASTNode root) {
         visit(root);
@@ -58,41 +65,94 @@ public final class SymbolTableBuilder {
             node.getChildren().forEach(this::visitBody);
             table.exitScope();
 
-        } else if(node instanceof TemplateContracts.Template t) {
-            declareTemplate(node, t.getTemplateName());
+        } else if(node instanceof TemplateNode template) {
+            declareTemplate(template);
 
-        } else if(node instanceof TemplateContracts.Loop loop && !loop.getLoopVariables().isEmpty()) {
-            declareLoop(node, loop.getLoopVariables());
+        } else if(node instanceof ElementNode element) {
+            visitElement(element);
 
-        } else if(node instanceof TemplateContracts.VariableUse use) {
-            use.getVariableNames().forEach(name -> useVariable(name, node.getLineNumber()));
-            node.getChildren().forEach(this::visit);
+        } else if(node instanceof VariableExprNode expression) {
+            useVariables(expression.getExpression());
 
-        } else if(node instanceof TemplateContracts.CssRule rule) {
-            declareSelectors(rule.getSelectorText(), node.getLineNumber());
-            node.getChildren().forEach(this::visit);
+        } else if(node instanceof CssSelectorPartNode part) {
+            declareSelectorPart(part);
 
         } else {
             node.getChildren().forEach(this::visit);
         }
     }
 
-    private void declareTemplate(ASTNode node, String name) {
+    private void declareTemplate(TemplateNode node) {
+        String name = templateName.apply(node);
         table.add(new Symbol(name, SymbolKind.TEMPLATE, "html", node.getLineNumber()));
         inScope(name, ScopeKind.TEMPLATE, node, node.getChildren());
     }
 
-    private void declareLoop(ASTNode node, List<String> variables) {
-        table.enterScope("each@" + node.getLineNumber(), ScopeKind.LOOP, node.getLineNumber());
-        for(String variable : variables) {
-            table.add(new Symbol(variable, SymbolKind.LOOP_VARIABLE, null, node.getLineNumber()));
+    /** th:each and th:with open scopes that cover the whole element. */
+    private void visitElement(ElementNode element) {
+        EachNode each = null;
+        List<AssignmentNode> locals = new ArrayList<>();
+        List<ASTNode> others = new ArrayList<>();
+        for(ASTNode child : element.getChildren()) {
+            if(child instanceof AttributeNode attribute && attribute.getName().equalsIgnoreCase("th:each")) {
+                for(ASTNode value : attribute.getChildren()) {
+                    each = (EachNode) value;
+                }
+            } else if(child instanceof AttributeNode attribute && attribute.getName().equalsIgnoreCase("th:with")) {
+                attribute.getChildren().forEach(a -> locals.add((AssignmentNode) a));
+            } else {
+                others.add(child);
+            }
         }
-        if(variables.size() == 1) {
-            // Thymeleaf creates the status variable "<name>Stat" automatically.
-            table.addIfAbsent(new Symbol(variables.get(0) + "Stat", SymbolKind.LOOP_VARIABLE, "IterationStatus", node.getLineNumber()));
+
+        if(each != null) {
+            visit(each.getCollection()); // evaluated before the loop variable exists
+            enterLoop(each);
         }
-        node.getChildren().forEach(this::visit);
-        table.exitScope();
+        if(!locals.isEmpty()) {
+            table.enterScope("with@" + element.getLineNumber(), ScopeKind.BLOCK, element.getLineNumber());
+            for(AssignmentNode local : locals) {
+                visit(local.getValue());
+                table.add(new Symbol(local.getName().getName(), SymbolKind.TEMPLATE_LOCAL, null, local.getLineNumber()));
+            }
+        }
+        others.forEach(this::visit);
+        if(!locals.isEmpty()) {
+            table.exitScope();
+        }
+        if(each != null) {
+            table.exitScope();
+        }
+    }
+
+    private void enterLoop(EachNode each) {
+        int line = each.getLineNumber();
+        table.enterScope("each@" + line, ScopeKind.LOOP, line);
+        String item = each.getIterationVariable().getName();
+        table.add(new Symbol(item, SymbolKind.LOOP_VARIABLE, null, line));
+        // Without an explicit status variable Thymeleaf creates "<item>Stat".
+        String status = each.getStatusVariable() == null ? item + "Stat" : each.getStatusVariable().getName();
+        table.add(new Symbol(status, SymbolKind.LOOP_VARIABLE, "IterationStatus", line));
+    }
+
+    /** Walks the inside of ${...} and records the root names, not properties or methods. */
+    private void useVariables(ASTNode node) {
+        if(node instanceof IdentifierNode identifier) {
+            useVariable(identifier.getName(), identifier.getLineNumber());
+
+        } else if(node instanceof MemberAccessNode access) {
+            useVariables(access.getTarget());
+
+        } else if(node instanceof MethodCallNode call) {
+            useVariables(call.getTarget());
+            call.getArguments().forEach(this::useVariables);
+
+        } else if(node instanceof AssignmentNode assignment) {
+            useVariables(assignment.getValue());
+
+        } else if(!(node instanceof SpecialRefNode || node instanceof PathVariableNode)) {
+            node.getChildren().forEach(this::useVariables);
+        }
     }
 
     /**
@@ -113,12 +173,13 @@ public final class SymbolTableBuilder {
     }
 
     /** Inside a template this fills the template scope; for a .css file, the global scope. */
-    private void declareSelectors(String selector, int line) {
-        Matcher matcher = CLASS_OR_ID.matcher(IGNORED_SELECTOR_PART.matcher(selector).replaceAll(""));
-        while(matcher.find()) {
-            SymbolKind kind = matcher.group(1).equals(".") ? SymbolKind.CSS_CLASS : SymbolKind.CSS_ID;
-            table.addIfAbsent(new Symbol(matcher.group(2), kind, null, line));
+    private void declareSelectorPart(CssSelectorPartNode part) {
+        CssSelectorPartNode.Kind kind = part.getKind();
+        if(kind == CssSelectorPartNode.Kind.CLASS || kind == CssSelectorPartNode.Kind.ID) {
+            SymbolKind symbolKind = kind == CssSelectorPartNode.Kind.CLASS ? SymbolKind.CSS_CLASS : SymbolKind.CSS_ID;
+            table.addIfAbsent(new Symbol(part.getName().getName(), symbolKind, null, part.getLineNumber()));
         }
+        part.getChildren().forEach(this::visit); // e.g. selectors inside :not(...)
     }
 
     private void declareType(ASTNode node, String name, SymbolKind kind) {
@@ -137,9 +198,9 @@ public final class SymbolTableBuilder {
 
     private void declareCallable(ASTNode node, String name, String type, SymbolKind kind) {
         List<FormalParameterNode> parameters = node.getChildren().stream().filter(FormalParameterNode
-            .class::isInstance).map(FormalParameterNode.class::cast).toList();
+           .class::isInstance).map(FormalParameterNode.class::cast).toList();
         String signature = name + parameters.stream().map(FormalParameterNode::getTypeName)
-            .collect(Collectors.joining(",", "(", ")"));
+          .collect(Collectors.joining(",", "(", ")"));
 
         table.add(new Symbol(name, kind, type, node.getLineNumber(), signature));
         table.enterScope(signature, ScopeKind.METHOD, node.getLineNumber());
@@ -177,7 +238,8 @@ public final class SymbolTableBuilder {
 
     private static String annotationName(ModelAttributeAnnotationNode annotation) {
         for(ASTNode child : annotation.getChildren()) {
-            if(child instanceof AnnotationElementNode element && (element.getElementName().equals("name") || element.getElementName().equals("value"))) {
+            if(child instanceof AnnotationElementNode element && (element.getElementName()
+              .equals("name") || element.getElementName().equals("value"))) {
                 return unquote(element.getElementValueText());
             }
         }

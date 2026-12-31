@@ -8,6 +8,7 @@ public enum SymbolKind {
     PARAMETER(Namespace.VARIABLE),
     LOCAL(Namespace.VARIABLE),
     LOOP_VARIABLE(Namespace.VARIABLE),
+    TEMPLATE_LOCAL(Namespace.VARIABLE),
     CONSTRUCTOR(Namespace.CONSTRUCTOR),
     METHOD(Namespace.METHOD),
     MODEL_ATTRIBUTE(Namespace.MODEL),
