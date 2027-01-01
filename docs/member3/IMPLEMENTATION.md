@@ -40,9 +40,9 @@ Arrows show processing and attachment. The template owns its elements. A normal 
 
 ### HTML and raw style content
 
-[HtmlParser](../../src/main/antlr4/HtmlParser.g4) accepts `DOCTYPE? content* EOF`. Content is an element, text or comment. A normal element pairs an opening tag and recursive content with a closing tag. Self-closing syntax ends in `/>`. A void element can end in `>` without a partner. Attributes require `NAME` and optionally `=` with a quoted or unquoted value. The grammar accepts either name token in `tagName` and does not compare the two names.
+[HtmlParser](../../src/main/antlr4/HtmlCssThymeleafParser.g4) accepts `DOCTYPE? content* EOF`. Content is an element, text or comment. A normal element pairs an opening tag and recursive content with a closing tag. Self-closing syntax ends in `/>`. A void element can end in `>` without a partner. Attributes require `NAME` and optionally `=` with a quoted or unquoted value. The grammar accepts either name token in `tagName` and does not compare the two names.
 
-[HtmlLexer](../../src/main/antlr4/HtmlLexer.g4) makes the following transitions on well-formed input.
+[HtmlLexer](../../src/main/antlr4/HtmlCssThymeleafLexer.g4) makes the following transitions on well-formed input.
 
 ```mermaid
 flowchart TD

@@ -8,9 +8,7 @@ to them should be agreed on before they are merged.
 | Package                        | Responsibility                              |
 |--------------------------------|---------------------------------------------|
 | `com.compiler.antlr.java`      | Generated Java/Spring lexer and parser      |
-| `com.compiler.antlr.html`      | Generated HTML lexer and parser             |
-| `com.compiler.antlr.thymeleaf` | Generated Thymeleaf lexer and parser        |
-| `com.compiler.antlr.css`       | Generated CSS lexer and parser              |
+| `com.compiler.antlr.template`  | One lexer and parser for HTML/Thymeleaf/CSS |
 | `com.compiler.ast`             | Shared AST base and root nodes              |
 | `com.compiler.ast.java`        | Java/Spring AST nodes                       |
 | `com.compiler.ast.template`    | HTML/Thymeleaf AST nodes                    |

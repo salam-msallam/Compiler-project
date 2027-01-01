@@ -1,23 +1,15 @@
 package com.compiler.visitor;
 
-import com.compiler.antlr.css.CssLexer;
-import com.compiler.antlr.css.CssParser;
-import com.compiler.ast.css.CssFunctionNode;
+import com.compiler.antlr.template.HtmlCssThymeleafParser;
+import com.compiler.antlr.template.HtmlCssThymeleafLexer;
+import static java.nio.charset.StandardCharsets.UTF_8;
 import com.compiler.ast.css.CssSelectorPartNode.Kind;
-import com.compiler.ast.css.StylesheetNode;
+import static com.compiler.visitor.Checks.*;
+import org.antlr.v4.runtime.*;
+import com.compiler.ast.css.*;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Collections;
-import java.util.List;
-import org.antlr.v4.runtime.BaseErrorListener;
-import org.antlr.v4.runtime.CharStream;
-import org.antlr.v4.runtime.CharStreams;
-import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.RecognitionException;
-import org.antlr.v4.runtime.Recognizer;
-
-import static com.compiler.visitor.Checks.*;
-import static java.nio.charset.StandardCharsets.UTF_8;
+import java.util.*;
 
 public final class CssAstVisitorTest {
     private static final Path CSS = Path.of("src/test/resources/css");
@@ -34,13 +26,12 @@ public final class CssAstVisitorTest {
         int count;
 
         @Override
-        public void syntaxError(Recognizer<?, ?> recognizer, Object symbol, int line,
-                                int column, String message, RecognitionException cause) {
+        public void syntaxError(Recognizer<?, ?> recognizer, Object symbol, int line, int column, String message, RecognitionException cause) {
             count++;
         }
     }
 
-    record Parsed(CharStream source, CssParser.StylesheetContext tree, int lexerErrors, int parserErrors) {
+    record Parsed(CharStream source, HtmlCssThymeleafParser.StylesheetContext tree, int lexerErrors, int parserErrors) {
         StylesheetNode build(String name, int firstLine) {
             equal(0, lexerErrors);
             equal(0, parserErrors);
@@ -49,11 +40,12 @@ public final class CssAstVisitorTest {
     }
 
     static Parsed parse(CharStream source) {
-        var lexer = new CssLexer(source);
+        HtmlCssThymeleafLexer lexer = new HtmlCssThymeleafLexer(source);
+        lexer.mode(HtmlCssThymeleafLexer.CSS_MODE);
         var lexErrors = new Errors();
         lexer.removeErrorListeners();
         lexer.addErrorListener(lexErrors);
-        var parser = new CssParser(new CommonTokenStream(lexer));
+        var parser = new HtmlCssThymeleafParser(new CommonTokenStream(lexer));
         var syntaxErrors = new Errors();
         parser.removeErrorListeners();
         parser.addErrorListener(syntaxErrors);
@@ -73,19 +65,19 @@ public final class CssAstVisitorTest {
         var product = sheet.getRules().getFirst();
         equal(".product", product.getSelectors().getFirst().getText());
         equal(List.of("color", "background-color", "font-size"), product.getDeclarations().stream()
-                .map(d -> d.getProperty().getName()).toList());
+          .map(d -> d.getProperty().getName()).toList());
         equal("20px", product.getDeclarations().getLast().getValueText());
         equal(4, product.getDeclarations().getLast().getLineNumber());
         check(Collections.disjoint(verifyTree(sheet), verifyTree(external("basic.css"))),
-                "Separate CSS analyses shared a node");
+          "Separate CSS analyses shared a node");
     }
 
     private static void testSelectorsAndDeclarations() throws IOException {
         var sheet = external("core-features.css");
         var rule = sheet.getRules().get(1);
         var selectors = rule.getSelectors();
-        equal(List.of(Kind.DESCENDANT, Kind.CHILD, Kind.ADJACENT_SIBLING, Kind.GENERAL_SIBLING),
-                selectors.stream().map(s -> s.getParts().get(1).getKind()).toList());
+        equal(List.of(Kind.DESCENDANT, Kind.CHILD, Kind.ADJACENT_SIBLING, Kind.GENERAL_SIBLING), selectors.stream()
+          .map(s -> s.getParts().get(1).getKind()).toList());
         equal(Kind.CLASS, selectors.getFirst().getParts().getFirst().getKind());
         equal(Kind.TYPE, selectors.getFirst().getParts().getLast().getKind());
         equal(rule.getDeclarations().getFirst(), rule.getChildren().get(4));
@@ -128,10 +120,11 @@ public final class CssAstVisitorTest {
     }
 
     private static void testInvalidStylesheetRejected() throws IOException {
-        for (String file : List.of("unknown-character.css", "missing-colon.css", "missing-brace.css")) {
+        for(String file : List.of("unknown-character.css", "missing-colon.css", "missing-brace.css")) {
             var result = parse(CharStreams.fromPath(CSS.resolve("invalid").resolve(file), UTF_8));
-            if (file.equals("unknown-character.css")) {
+            if(file.equals("unknown-character.css")) {
                 check(result.lexerErrors() > 0, "Expected lexer error in " + file);
+
             } else {
                 check(result.parserErrors() > 0, "Expected parser error in " + file);
             }

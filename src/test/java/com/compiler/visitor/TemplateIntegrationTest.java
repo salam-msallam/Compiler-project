@@ -1,24 +1,15 @@
 package com.compiler.visitor;
 
-import com.compiler.antlr.html.HtmlLexer;
-import com.compiler.antlr.html.HtmlParser;
-import com.compiler.ast.ASTNode;
-import com.compiler.ast.IdentifierNode;
+import com.compiler.antlr.template.HtmlCssThymeleafParser;
+import com.compiler.antlr.template.HtmlCssThymeleafLexer;
 import com.compiler.ast.css.StylesheetNode;
-import com.compiler.ast.template.*;
 import com.compiler.printer.ASTPrinter;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.PrintStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import org.antlr.v4.runtime.CharStreams;
-import org.antlr.v4.runtime.CommonTokenStream;
+import com.compiler.ast.template.*;
+import org.antlr.v4.runtime.*;
+import com.compiler.ast.*;
+import java.nio.file.*;
+import java.util.*;
+import java.io.*;
 
 import static com.compiler.visitor.Checks.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -76,8 +67,8 @@ public final class TemplateIntegrationTest {
         equal(8, rule.getLineNumber());
         equal(2, rule.getSelectors().size());
         equal("#items > .card", rule.getSelectors().getFirst().getText());
-        equal(List.of("padding", "color"), rule.getDeclarations().stream()
-                .map(d -> d.getProperty().getName()).toList());
+        equal(List.of("padding", "color"), rule.getDeclarations().stream().map(d
+          -> d.getProperty().getName()).toList());
         equal(10, rule.getDeclarations().getLast().getLineNumber());
     }
 
@@ -142,7 +133,7 @@ public final class TemplateIntegrationTest {
         var root = analyze(VALID.resolve("styles.html"));
         verifyTree(root);
         equal(6, root.getChildren().size());
-        for (int i = 0; i < 4; i++) {
+        for(int i = 0; i < 4; i++) {
             var style = element(root, i, i == 0 ? "StYle" : "style");
             int attributes = i == 0 ? 2 : 0;
             equal(attributes + 1, style.getChildren().size());
@@ -174,7 +165,7 @@ public final class TemplateIntegrationTest {
         String input = Files.readString(VALID.resolve("multiline.html")).replace("\r\n", "\n");
         Path file = Files.createTempFile("member3-lines-", ".html");
         try {
-            for (String newline : List.of("\n", "\r\n")) {
+            for(String newline : List.of("\n", "\r\n")) {
                 Files.writeString(file, input.replace("\n", newline));
                 var root = analyze(file);
                 var sheet = child(element(root, 0, "style"), 1, StylesheetNode.class);
@@ -182,8 +173,7 @@ public final class TemplateIntegrationTest {
                 var width = sheet.getRules().getFirst().getDeclarations().getFirst();
                 equal(3, width.getLineNumber());
                 equal("var(" + newline + "    --gap, 2px)", width.getValueText());
-                var text = attribute(element(root, 1, "p"), 0, "th:text",
-                        "\"  |أهلاً 😀" + newline + " ${user} !|  \"");
+                var text = attribute(element(root, 1, "p"), 0, "th:text", "\"  |أهلاً 😀" + newline + " ${user} !|  \"");
                 equal(6, text.getLineNumber());
                 var subst = child(text, 0, LiteralSubstNode.class);
                 equal(7, subst.getLineNumber());
@@ -195,8 +185,8 @@ public final class TemplateIntegrationTest {
     }
 
     private static void testStandaloneHtmlVisitor() throws IOException {
-        var lexer = new HtmlLexer(CharStreams.fromPath(VALID.resolve("styles.html"), UTF_8));
-        var parser = new HtmlParser(new CommonTokenStream(lexer));
+        var lexer = new HtmlCssThymeleafLexer(CharStreams.fromPath(VALID.resolve("styles.html"), UTF_8));
+        var parser = new HtmlCssThymeleafParser(new CommonTokenStream(lexer));
         var document = parser.document();
         equal(0, parser.getNumberOfSyntaxErrors());
         var root = new HtmlAstVisitor("styles.html").visitDocument(document);
@@ -211,7 +201,7 @@ public final class TemplateIntegrationTest {
         var root = products();
         var bytes = new ByteArrayOutputStream();
         PrintStream original = System.out;
-        try (var capture = new PrintStream(bytes, true, UTF_8)) {
+        try(var capture = new PrintStream(bytes, true, UTF_8)) {
             System.setOut(capture);
             new ASTPrinter().print(root);
         } finally {
@@ -237,7 +227,7 @@ final class Checks {
         try {
             test.execute();
             checkCountIncreased(before);
-        } catch (Exception | AssertionError failure) {
+        } catch(Exception | AssertionError failure) {
             System.err.println("FAIL " + name);
             throw failure;
         }
@@ -246,7 +236,7 @@ final class Checks {
     }
 
     private static void checkCountIncreased(int before) {
-        if (checks == before) throw new AssertionError("No checks executed");
+        if(checks == before) throw new AssertionError("No checks executed");
     }
 
     static void summary() {
@@ -255,7 +245,7 @@ final class Checks {
 
     static void check(boolean condition, String message) {
         checks++;
-        if (!condition) throw new AssertionError(message);
+        if(!condition) throw new AssertionError(message);
     }
 
     static void equal(Object expected, Object actual) {
@@ -265,7 +255,7 @@ final class Checks {
     static <T extends ASTNode> T child(ASTNode parent, int index, Class<T> type) {
         var node = parent.getChildren().get(index);
         check(type.isInstance(node), "Expected " + type.getSimpleName() + " at child " + index
-                + " of " + parent.getNodeName() + " on line " + parent.getLineNumber());
+          + " of " + parent.getNodeName() + " on line " + parent.getLineNumber());
         return type.cast(node);
     }
 
@@ -273,7 +263,7 @@ final class Checks {
         try {
             list.clear();
             throw new AssertionError("List allowed clear()");
-        } catch (UnsupportedOperationException expected) {
+        } catch(UnsupportedOperationException expected) {
             checks++;
         }
     }
@@ -290,6 +280,6 @@ final class Checks {
         equal(node.getClass().getSimpleName(), node.getNodeName());
         check(node.getLineNumber() > 0, "Missing source line on " + node.getNodeName());
         immutable(node.getChildren());
-        for (ASTNode child : node.getChildren()) visit(child, seen);
+        for(ASTNode child : node.getChildren()) visit(child, seen);
     }
 }

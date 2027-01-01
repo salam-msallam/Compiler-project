@@ -1,12 +1,10 @@
-import com.compiler.antlr.thymeleaf.ThymeleafLexer;
-import com.compiler.antlr.thymeleaf.ThymeleafParser;
-
+import com.compiler.antlr.template.HtmlCssThymeleafParser;
+import com.compiler.antlr.template.HtmlCssThymeleafLexer;
 import org.antlr.v4.runtime.tree.ParseTree;
 import java.nio.charset.StandardCharsets;
 import org.antlr.v4.runtime.*;
 import java.nio.file.*;
 import java.util.*;
-
 
 public class ThymeleafTest {
     /** Collects syntax errors instead of printing them to the console. */
@@ -26,11 +24,12 @@ public class ThymeleafTest {
     static Outcome parse(String attrName, String value) {
         ErrorCollector collector = new ErrorCollector();
 
-        ThymeleafLexer lexer = new ThymeleafLexer(CharStreams.fromString(value));
+        HtmlCssThymeleafLexer lexer = new HtmlCssThymeleafLexer(CharStreams.fromString(value));
+        lexer.mode(HtmlCssThymeleafLexer.TH_MODE);
         lexer.removeErrorListeners();
         lexer.addErrorListener(collector);
 
-        ThymeleafParser parser = new ThymeleafParser(new CommonTokenStream(lexer));
+        HtmlCssThymeleafParser parser = new HtmlCssThymeleafParser(new CommonTokenStream(lexer));
         parser.removeErrorListeners();
         parser.addErrorListener(collector);
 
@@ -65,10 +64,11 @@ public class ThymeleafTest {
             }
 
             int bar = line.indexOf('|');   // first '|' only: the value itself may contain '|'
-            if (bar < 0) {
+            if(bar < 0) {
                 System.out.println("[SKIP] line " + lineNo + ": no '|' separator -> " + line);
                 continue;
             }
+
             String attrName = line.substring(0, bar).trim();
             String value = line.substring(bar + 1).trim();
 
@@ -76,21 +76,22 @@ public class ThymeleafTest {
             boolean hadErrors = !out.errors().isEmpty();
             boolean ok = (hadErrors == expectFail);
 
-            if (ok) passed++; else failed++;
+            if(ok) passed++; else failed++;
 
             System.out.println((ok ? "[PASS] " : "[FAIL] ") + "line " + lineNo + "  "
                     + attrName + "  |  " + value
                     + (expectFail ? "   (expected syntax error)" : ""));
-            if (hadErrors) {
+            if(hadErrors) {
                 out.errors().forEach(e -> System.out.println("         error: " + e));
             }
-            if (!hadErrors || !ok) {
+
+            if(!hadErrors || !ok) {
                 System.out.println("         tree : " + out.tree());
             }
         }
 
         System.out.println();
         System.out.println("Passed: " + passed + "   Failed: " + failed);
-        if (failed > 0) System.exit(1);
+        if(failed > 0) System.exit(1);
     }
 }

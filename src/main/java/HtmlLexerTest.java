@@ -1,11 +1,8 @@
-import com.compiler.antlr.html.HtmlLexer;
-
+import com.compiler.antlr.template.HtmlCssThymeleafLexer;
 import org.antlr.v4.runtime.*;
 
 public class HtmlLexerTest {
-
     public static void main(String[] args) {
-
         String html = """
         <!DOCTYPE html>
         <!-- This is a comment -->
@@ -18,25 +15,17 @@ public class HtmlLexerTest {
         </html>
         """;
 
-        HtmlLexer lexer = new HtmlLexer(
-                CharStreams.fromString(html)
-        );
+        HtmlCssThymeleafLexer lexer = new HtmlCssThymeleafLexer(CharStreams.fromString(html));
 
         CommonTokenStream tokens = new CommonTokenStream(lexer);
         tokens.fill();
 
-        for (Token token : tokens.getTokens()) {
-
-            if (token.getType() == Token.EOF) {
+        for(Token token : tokens.getTokens()) {
+            if(token.getType() == Token.EOF) {
                 continue;
             }
-
-            String tokenName = lexer.getVocabulary()
-                    .getSymbolicName(token.getType());
-
-            System.out.println(
-                    tokenName + " : " + token.getText()
-            );
+            String tokenName = lexer.getVocabulary().getSymbolicName(token.getType());
+            System.out.println(tokenName + " : " + token.getText());
         }
     }
 }
