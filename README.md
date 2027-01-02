@@ -7,21 +7,24 @@ properties, functions, common values and `!important`.
 At-rules such as `@media` and `@keyframes` are intentionally outside the
 current scope.
 
-## Run the unified analyzer
+## Run the compiler
 
-`Main` selects the correct analyzer from the source file extension:
+`Main` takes a project folder or a single source file. It prints the AST and the
+symbol table. For a folder it also prints the controller-template relations:
 
 ```powershell
 mvn compile dependency:copy-dependencies "-DoutputDirectory=target/dependency"
 
+java -cp "target/classes;target/dependency/*" Main src/test/resources/product-app/valid
+java -cp "target/classes;target/dependency/*" Main src/test/resources/product-app/invalid
 java -cp "target/classes;target/dependency/*" Main src/test/resources/css/valid/basic.css
-java -cp "target/classes;target/dependency/*" Main src/test/resources/html-thymeleaf/valid/products.html
-java -cp "target/classes;target/dependency/*" Main src/test/resources/java/input.java
 ```
 
+On Linux and macOS, use `:` instead of `;` in the classpath.
+
 Supported extensions are `.css`, `.html`, `.htm`, and `.java`. Exit code `0`
-means success, `1` means a lexer/parser error, and `2` means a usage, file, or
-unsupported-extension error.
+means no errors, `1` means a syntax, symbol or relation error, and `2` means a
+usage, file, or unsupported-extension error.
 
 ## Build
 

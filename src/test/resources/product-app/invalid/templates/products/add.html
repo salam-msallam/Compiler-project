@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <form method="post" th:action="@{/products/add}" th:object="${product}">
+    <input type="text" th:field="*{name}">
+    <input type="text" th:field="*{cost}">
+  </form>
+</body>
+</html>

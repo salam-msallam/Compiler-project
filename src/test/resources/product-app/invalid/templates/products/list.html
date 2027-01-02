@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h1 th:text="${pageTitle}">Products</h1>
+  <ul>
+    <li th:each="p : ${products}" th:text="${p.title}">Product</li>
+  </ul>
+</body>
+</html>

@@ -1,0 +1,40 @@
+body {
+  margin: 0 auto;
+  max-width: 960px;
+  font-family: Arial, sans-serif;
+  color: #222222;
+}
+
+.page-title {
+  text-align: center;
+}
+
+.product-list {
+  padding: 0;
+  list-style: none;
+}
+
+.product-card {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #dddddd;
+}
+
+.product-image {
+  max-width: 200px;
+}
+
+.product-price {
+  color: #00796b;
+  font-weight: bold;
+}
+
+.product-form input,
+.product-form textarea {
+  display: block;
+  width: 100%;
+}
+
+.button:hover {
+  background-color: #eeeeee;
+}

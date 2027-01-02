@@ -1,6 +1,6 @@
 # Using the template and stylesheet ASTs
 
-Read the [shared contracts](../SHARED_CONTRACTS.md) and [technical reference](IMPLEMENTATION.md) before writing a consumer. These examples are standalone drivers. The existing [Main](../../src/main/java/Main.java) uses the syntax analyzers and does not assemble this project tree.
+Read the [shared contracts](../SHARED_CONTRACTS.md) and [technical reference](IMPLEMENTATION.md) before writing a consumer. These examples are standalone drivers. The existing [Main](../../src/main/java/Main.java) assembles the same project tree for a whole folder.
 
 ## Build and test on Windows
 
