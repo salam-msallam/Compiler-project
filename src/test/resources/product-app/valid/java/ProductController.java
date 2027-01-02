@@ -16,16 +16,16 @@ public class ProductController {
     @Autowired
     private ProductService productService;
 
-    // a. عرض المنتجات
+    // a. List products.
     @GetMapping
     public String listProducts(Model model) {
         List<Product> products = productService.getAllProducts();
         model.addAttribute("products", products);
-        model.addAttribute("pageTitle", "قائمة المنتجات");
+        model.addAttribute("pageTitle", "Product List");
         return "products/list";
     }
 
-    // b. إضافة منتج: عرض النموذج ثم حفظه
+    // b. Show the form and save the new product.
     @GetMapping("/add")
     public String showAddProductForm(Model model) {
         model.addAttribute("product", new Product());
@@ -41,7 +41,7 @@ public class ProductController {
         return "redirect:/products";
     }
 
-    // c. عرض تفاصيل منتج
+    // c. Show product details.
     @GetMapping("/details/{id}")
     public String productDetails(@PathVariable("id") int id, Model model) {
         Product product = productService.getProductById(id);

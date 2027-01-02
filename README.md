@@ -7,24 +7,30 @@ properties, functions, common values and `!important`.
 At-rules such as `@media` and `@keyframes` are intentionally outside the
 current scope.
 
-## Run the compiler
+## Run the unified analyzer
 
-`Main` takes a project folder or a single source file. It prints the AST and the
-symbol table. For a folder it also prints the controller-template relations:
+`Main` accepts one file or recursively scans a directory. It prints a shared
+AST and symbol table for the successfully parsed files. For a directory,
+it also checks controller-template relations when every file parses successfully.
+If parsing fails, the output covers only the valid files and skips relation checks.
+Directories named
+`target` and `.git` and unsupported files are skipped during a directory scan.
 
 ```powershell
 mvn compile dependency:copy-dependencies "-DoutputDirectory=target/dependency"
 
 java -cp "target/classes;target/dependency/*" Main src/test/resources/product-app/valid
 java -cp "target/classes;target/dependency/*" Main src/test/resources/product-app/invalid
+java -cp "target/classes;target/dependency/*" Main src/test/resources/member3/valid
 java -cp "target/classes;target/dependency/*" Main src/test/resources/css/valid/basic.css
+java -cp "target/classes;target/dependency/*" Main src/test/resources/html-thymeleaf/valid/products.html
+java -cp "target/classes;target/dependency/*" Main src/test/resources/java/input.java
 ```
 
-On Linux and macOS, use `:` instead of `;` in the classpath.
-
 Supported extensions are `.css`, `.html`, `.htm`, and `.java`. Exit code `0`
-means no errors, `1` means a syntax, symbol or relation error, and `2` means a
-usage, file, or unsupported-extension error.
+means success, `1` means a syntax, template validation, symbol table or relation error,
+and `2` means a usage or I/O error, an unsupported single file or a directory
+without supported sources.
 
 ## Build
 

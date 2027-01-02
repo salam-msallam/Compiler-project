@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <title>إضافة منتج</title>
+  <title>Add Product</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-  <h1 class="page-title">إضافة منتج</h1>
+  <h1 class="page-title">Add Product</h1>
   <form class="product-form" method="post" th:action="@{/products/add}" th:object="${product}">
-    <label for="image">رابط الصورة</label>
+    <label for="image">Image URL</label>
     <input type="text" id="image" th:field="*{image}">
-    <label for="name">اسم المنتج</label>
+    <label for="name">Product name</label>
     <input type="text" id="name" th:field="*{name}">
-    <label for="price">السعر</label>
+    <label for="price">Price</label>
     <input type="number" id="price" step="0.01" th:field="*{price}">
-    <label for="details">التفاصيل</label>
+    <label for="details">Details</label>
     <textarea id="details" th:field="*{details}"></textarea>
-    <button class="button" type="submit">حفظ</button>
+    <button class="button" type="submit">Save</button>
   </form>
-  <a th:href="@{/products}">رجوع إلى القائمة</a>
+  <a th:href="@{/products}">Back to list</a>
 </body>
 </html>

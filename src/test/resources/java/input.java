@@ -3,13 +3,13 @@ package com.example.shop.models;
 import java.util.List;
 
 /* 
- * هذا تعليق متعدد الأسطر يجب أن يتجاهله الـ Lexer
- * يمثل موديل المنتج: صورة، اسم، سعر، تفاصيل
+ * The lexer should ignore this multiline comment.
+ * The product model includes an image, name, price and details.
  */
 @Entity
 public class Product {
 
-    // الحقول الأساسية للمنتج (Fields)
+    // Product fields
     private int id = 101;
     private String name = "Laptop\tPro \"15\"";
     private double price = 999.99;
@@ -27,7 +27,7 @@ public class Product {
         this.description = description;
     }
 
-    // Method لاختبار الشروط والحلقات والمعاملات
+    // Test conditions, loops and operators.
     public double calculateFinalPrice(List<String> coupons) {
         double finalPrice = this.price;
         

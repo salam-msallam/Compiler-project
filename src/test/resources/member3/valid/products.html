@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8"/>
-  <title>المنتجات</title>
+  <title>Products</title>
   <link rel="stylesheet" href="/css/shop.css">
   <style>
     #items > .card, [hidden] {
@@ -16,8 +16,8 @@
   <header th:replace="~{layout :: header}"></header>
   <ul id="items" th:if="${!products.isEmpty()}">
     <li class="card" th:each="p : ${products}"
-        th:with="label=${p.available ? p.name : 'نفد'}">
-      <a th:href="@{/product(id=${p.id})}" th:text="${label}">منتج</a>
+        th:with="label=${p.available ? p.name : 'Out of stock'}">
+      <a th:href="@{/product(id=${p.id})}" th:text="${label}">Product</a>
     </li>
   </ul>
 </body>

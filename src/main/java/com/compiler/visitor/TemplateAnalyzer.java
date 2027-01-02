@@ -46,10 +46,15 @@ public final class TemplateAnalyzer {
     }
 
     public static AnalysisResult analyze(Path file) throws IOException {
-        return new TemplateAnalyzer(file, CharStreams.fromPath(file, StandardCharsets.UTF_8)).analyze();
+        return analyze(file, file.getFileName().toString());
     }
 
-    private AnalysisResult analyze() {
+    /** Keep the project-relative path in the AST when different folders share a file name. */
+    public static AnalysisResult analyze(Path file, String sourceName) throws IOException {
+        return new TemplateAnalyzer(file, CharStreams.fromPath(file, StandardCharsets.UTF_8)).analyze(sourceName);
+    }
+
+    private AnalysisResult analyze(String sourceName) {
         HtmlCssThymeleafLexer lexer = new HtmlCssThymeleafLexer(htmlSource);
         collectErrors(lexer, "HTML lexer", "document", 1, 0);
         HtmlCssThymeleafParser parser = new HtmlCssThymeleafParser(new CommonTokenStream(lexer));
@@ -62,7 +67,7 @@ public final class TemplateAnalyzer {
             return new AnalysisResult(Optional.empty(), errors);
         }
 
-        HtmlAstVisitor visitor = new HtmlAstVisitor(file.getFileName().toString(), this);
+        HtmlAstVisitor visitor = new HtmlAstVisitor(sourceName, this);
         TemplateNode template = visitor.visitDocument(document);
         return new AnalysisResult(errors.isEmpty() ? Optional.of(template) : Optional.empty(), errors);
     }

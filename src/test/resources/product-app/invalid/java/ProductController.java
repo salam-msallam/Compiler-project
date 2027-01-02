@@ -13,21 +13,21 @@ public class ProductController {
 
     private List<Product> products;
 
-    // خطأ داخل القالب: يستخدم pageTitle الذي لم يتم تمريره
+    // The template uses pageTitle, which the controller never passes.
     @GetMapping
     public String listProducts(Model model) {
         model.addAttribute("products", products);
         return "products/list";
     }
 
-    // خطأ داخل القالب: حقل غير موجود في Product
+    // The template references a field missing from Product.
     @GetMapping("/add")
     public String showAddProductForm(Model model) {
         model.addAttribute("product", new Product());
         return "products/add";
     }
 
-    // خطأ هنا: لا يوجد قالب بهذا الاسم
+    // The returned template does not exist.
     @GetMapping("/details")
     public String productDetails(Model model) {
         model.addAttribute("product", new Product());

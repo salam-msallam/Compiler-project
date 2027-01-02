@@ -17,6 +17,12 @@ public final class MainTest {
                 "All checked relations are valid", "Analyzed 7 file(s): no errors");
         check("invalid project", 1, RESOURCES + "product-app/invalid",
                 "PROBLEMS: 4", "[MISSING_TEMPLATE]", "[MISSING_VARIABLE]", "[UNKNOWN_FIELD]");
+        String partial = check("partial project", 1, RESOURCES + "java",
+                "Partial results", "ProductController.java", "CompilationUnitNode", "SYMBOL TABLE");
+        if (partial.contains("CONTROLLER - TEMPLATE RELATIONS")) {
+            failures++;
+            System.out.println("FAIL relation analysis ran on a partial AST");
+        }
 
         check("java file", 0, RESOURCES + "java/ProductController.java", "CompilationUnitNode", "SYMBOL TABLE");
         check("html file", 0, RESOURCES + "html-thymeleaf/valid/products.html", "TemplateNode", "SYMBOL TABLE");
@@ -41,7 +47,7 @@ public final class MainTest {
         }
     }
 
-    private static void check(String name, int exitCode, String path, String... expectedOutput) {
+    private static String check(String name, int exitCode, String path, String... expectedOutput) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         PrintStream out = System.out;
         PrintStream err = System.err;
@@ -64,5 +70,6 @@ public final class MainTest {
         }
         failures += problem.isEmpty() ? 0 : 1;
         System.out.println((problem.isEmpty() ? "PASS " : "FAIL ") + name + problem);
+        return output;
     }
 }

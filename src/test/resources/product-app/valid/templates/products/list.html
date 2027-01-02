@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <title th:text="${pageTitle}">المنتجات</title>
+  <title th:text="${pageTitle}">Products</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-  <h1 class="page-title" th:text="${pageTitle}">المنتجات</h1>
-  <a class="button" th:href="@{/products/add}">إضافة منتج</a>
-  <p class="empty" th:if="${products.isEmpty()}">لا توجد منتجات</p>
+  <h1 class="page-title" th:text="${pageTitle}">Products</h1>
+  <a class="button" th:href="@{/products/add}">Add Product</a>
+  <p class="empty" th:if="${products.isEmpty()}">No products available</p>
   <ul class="product-list">
     <li class="product-card" th:each="p, stat : ${products}">
       <span class="number" th:text="${stat.count}">1</span>
       <img class="product-image" th:src="@{${p.image}}" th:alt="${p.name}">
-      <h2 class="product-name" th:text="${p.name}">اسم المنتج</h2>
+      <h2 class="product-name" th:text="${p.name}">Product name</h2>
       <p class="product-price" th:text="${p.price}">0.0</p>
-      <a class="button" th:href="@{/products/details/{id}(id=${p.id})}">التفاصيل</a>
+      <a class="button" th:href="@{/products/details/{id}(id=${p.id})}">Details</a>
     </li>
   </ul>
 </body>

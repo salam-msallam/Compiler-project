@@ -16,16 +16,16 @@ public class ProductController {
     @Autowired
     private ProductService productService;
 
-    // 1. اختبار عرض جميع المنتجات (GET Request + Model + List)
+    // 1. List all products with a GET request and a model.
     @GetMapping
     public String listProducts(Model model) {
         List<Product> products = productService.getAllProducts();
         model.addAttribute("products", products);
-        model.addAttribute("pageTitle", "قائمة المنتجات");
+        model.addAttribute("pageTitle", "Product List");
         return "products/list";
     }
 
-    // 2. اختبار عرض تفاصيل منتج محدد (PathVariable + الشرط + Null check)
+    // 2. Show product details using a path variable and a null check.
     @GetMapping("/details/{id}")
     public String productDetails(@PathVariable("id") int productId, Model model) {
         Product product = productService.getProductById(productId);
@@ -36,14 +36,14 @@ public class ProductController {
         return "products/details";
     }
 
-    // 3. اختبار عرض صفحة إضافة منتج جديد (Object Creation)
+    // 3. Create a product for the add form.
     @GetMapping("/add")
     public String showAddProductForm(Model model) {
         model.addAttribute("product", new Product());
         return "products/add";
     }
 
-    // 4. اختبار معالجة إضافة منتج جديد (PostMapping + ModelAttribute + RequestParam)
+    // 4. Handle the form submission with @PostMapping, @ModelAttribute and @RequestParam.
     @PostMapping("/add")
     public String saveProduct(
             @ModelAttribute("product") Product product,

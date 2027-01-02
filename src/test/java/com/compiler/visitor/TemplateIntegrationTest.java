@@ -77,12 +77,12 @@ public final class TemplateIntegrationTest {
         equal(2, root.getChildren().size());
         equal("<!DOCTYPE html>", child(root, 0, DoctypeNode.class).getDeclaration());
         var html = element(root, 1, "html");
-        attribute(html, 0, "lang", "\"ar\"");
-        attribute(html, 1, "dir", "\"rtl\"");
+        attribute(html, 0, "lang", "\"en\"");
+        attribute(html, 1, "dir", "\"ltr\"");
         var head = element(html, 2, "head");
         equal(ElementType.NORMAL, element(html, 3, "body").getElementType());
         equal(ElementType.SELF_CLOSING, element(head, 0, "meta").getElementType());
-        equal("المنتجات", child(element(head, 1, "title"), 0, TextNode.class).getText());
+        equal("Products", child(element(head, 1, "title"), 0, TextNode.class).getText());
         var link = element(head, 2, "link");
         equal(ElementType.VOID, link.getElementType());
         equal(2, link.getChildren().size());
@@ -113,7 +113,7 @@ public final class TemplateIntegrationTest {
         equal("p", each.getIterationVariable().getName());
         equal(null, each.getStatusVariable());
         equal("products", child(each.getCollection(), 0, IdentifierNode.class).getName());
-        var with = attribute(li, 2, "th:with", "\"label=${p.available ? p.name : 'نفد'}\"");
+        var with = attribute(li, 2, "th:with", "\"label=${p.available ? p.name : 'Out of stock'}\"");
         var assignment = child(with, 0, AssignmentNode.class);
         equal("label", assignment.getName().getName());
         var ternary = child(assignment.getValue(), 0, ConditionalExprNode.class);
@@ -158,7 +158,7 @@ public final class TemplateIntegrationTest {
         var sheet = child(style, 2, StylesheetNode.class);
         var rule = sheet.getRules().getFirst();
         equal(2, rule.getLineNumber());
-        equal("'<b>ع😀</b>'", rule.getDeclarations().getFirst().getValueText());
+        equal("'<b>Hi 😀</b>'", rule.getDeclarations().getFirst().getValueText());
     }
 
     private static void testMultilineSourceLocations() throws IOException {
@@ -173,7 +173,7 @@ public final class TemplateIntegrationTest {
                 var width = sheet.getRules().getFirst().getDeclarations().getFirst();
                 equal(3, width.getLineNumber());
                 equal("var(" + newline + "    --gap, 2px)", width.getValueText());
-                var text = attribute(element(root, 1, "p"), 0, "th:text", "\"  |أهلاً 😀" + newline + " ${user} !|  \"");
+                var text = attribute(element(root, 1, "p"), 0, "th:text", "\"  |Hello 😀" + newline + " ${user} !|  \"");
                 equal(6, text.getLineNumber());
                 var subst = child(text, 0, LiteralSubstNode.class);
                 equal(7, subst.getLineNumber());
@@ -194,7 +194,7 @@ public final class TemplateIntegrationTest {
         equal(3, style.getChildren().size());
         equal(0, child(style, 1, AttributeNode.class).getChildren().size());
         var raw = child(style, 2, TextNode.class);
-        equal("\n  /* a < b */ p{content:'<b>ع😀</b>'}\n", raw.getText().replace("\r\n", "\n"));
+        equal("\n  /* a < b */ p{content:'<b>Hi 😀</b>'}\n", raw.getText().replace("\r\n", "\n"));
     }
 
     private static void testCompleteAstPrinting() throws IOException {

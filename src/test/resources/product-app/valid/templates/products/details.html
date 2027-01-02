@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <title th:text="${product.name}">تفاصيل المنتج</title>
+  <title th:text="${product.name}">Product details</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
   <div class="product-card" th:object="${product}">
     <img class="product-image" th:src="@{${product.image}}" th:alt="*{name}">
-    <h1 class="product-name" th:text="*{name}">اسم المنتج</h1>
+    <h1 class="product-name" th:text="*{name}">Product name</h1>
     <p class="product-price" th:text="*{price}">0.0</p>
-    <p class="product-details" th:text="*{details}">تفاصيل المنتج</p>
+    <p class="product-details" th:text="*{details}">Product details</p>
   </div>
-  <a class="button" th:href="@{/products}">رجوع إلى القائمة</a>
+  <a class="button" th:href="@{/products}">Back to list</a>
 </body>
 </html>
